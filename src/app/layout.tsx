@@ -1,21 +1,23 @@
-import type { Metadata } from "next";
-import "./globals.css";
+import type { Metadata } from 'next'
+import { ChatBubble } from '@/features/chat/components'
+import './globals.css'
 
 export const metadata: Metadata = {
-  title: "Agente Conversacional",
-  description: "Plantilla de agente conversacional con IA",
-};
+  title: 'SaaS Factory App',
+  description: 'Built with SaaS Factory',
+}
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: {
+  children: React.ReactNode
+}) {
   return (
     <html lang="es">
-      <body className="antialiased">
+      <body>
         {children}
+        <ChatBubble />
       </body>
     </html>
-  );
+  )
 }

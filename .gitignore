@@ -1,15 +1,26 @@
 # Dependencies
-node_modules
-.pnp
+/node_modules
+/.pnp
 .pnp.js
+yarn.lock
+package-lock.json
+pnpm-lock.yaml
 
-# Build
-.next
-out
-build
-dist
+# Testing
+/coverage
 
-# Environment
+# Next.js
+/.next/
+/out/
+*.rsc
+
+# Production
+/build
+/dist
+
+# Misc
+.DS_Store
+*.pem
 .env
 .env.local
 .env.development.local
@@ -20,20 +31,35 @@ dist
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+.pnpm-debug.log*
+
+# Local env files
+.env*.local
+!.env.example
+
+# Vercel
+.vercel
 
 # IDE
-.idea
 .vscode
+.idea
 *.swp
 *.swo
+*~
+.sublime-project
+.sublime-workspace
 
 # OS
-.DS_Store
 Thumbs.db
+.AppleDouble
+.LSOverride
 
-# MCP config (contains secrets)
-.mcp.json
+# Claude Code
+.claude/skills/**/node_modules
+.claude/plugins
+*.mcp.json
+!example.mcp.json
 
-# Misc
-*.tsbuildinfo
-next-env.d.ts
+# Supabase
+supabase/.branches
+supabase/.temp

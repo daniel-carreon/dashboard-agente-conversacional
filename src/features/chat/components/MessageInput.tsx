@@ -1,89 +1,91 @@
-"use client";
+'use client'
 
-import { FormEvent, KeyboardEvent, ChangeEvent } from "react";
+import { useState, useRef, useEffect, KeyboardEvent } from 'react'
 
 interface MessageInputProps {
-  value: string;
-  onChange: (e: ChangeEvent<HTMLTextAreaElement>) => void;
-  onSubmit: (e: FormEvent<HTMLFormElement>) => void;
-  isLoading: boolean;
-  onStop?: () => void;
+  onSend: (message: string) => void
+  disabled?: boolean
+  placeholder?: string
 }
 
 export function MessageInput({
-  value,
-  onChange,
-  onSubmit,
-  isLoading,
-  onStop,
+  onSend,
+  disabled = false,
+  placeholder = 'Escribe un mensaje...'
 }: MessageInputProps) {
-  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      if (value.trim() && !isLoading) {
-        const form = e.currentTarget.form;
-        if (form) form.requestSubmit();
+  const [message, setMessage] = useState('')
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
+
+  // Auto-resize del textarea
+  useEffect(() => {
+    const textarea = textareaRef.current
+    if (textarea) {
+      textarea.style.height = 'auto'
+      textarea.style.height = `${Math.min(textarea.scrollHeight, 120)}px`
+    }
+  }, [message])
+
+  const handleSend = () => {
+    if (message.trim() && !disabled) {
+      onSend(message)
+      setMessage('')
+      if (textareaRef.current) {
+        textareaRef.current.style.height = 'auto'
       }
     }
-  };
+  }
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
+      handleSend()
+    }
+  }
 
   return (
-    <form onSubmit={onSubmit} className="border-t border-gray-200 p-4 bg-white">
-      <div className="flex items-end gap-3">
-        <textarea
-          value={value}
-          onChange={onChange}
-          onKeyDown={handleKeyDown}
-          placeholder="Escribe tu mensaje..."
-          disabled={isLoading}
-          rows={1}
-          className="flex-1 resize-none rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-400 min-h-[48px] max-h-[120px]"
-          style={{ height: "48px" }}
-          onInput={(e) => {
-            const target = e.target as HTMLTextAreaElement;
-            target.style.height = "48px";
-            target.style.height = Math.min(target.scrollHeight, 120) + "px";
-          }}
-        />
-
-        {isLoading ? (
-          <button
-            type="button"
-            onClick={onStop}
-            className="rounded-full bg-red-500 p-3 text-white hover:bg-red-600 transition-colors"
-            title="Detener"
-          >
-            <svg
-              className="w-5 h-5"
-              fill="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <rect x="6" y="6" width="12" height="12" rx="1" />
-            </svg>
-          </button>
-        ) : (
-          <button
-            type="submit"
-            disabled={!value.trim()}
-            className="rounded-full bg-blue-500 p-3 text-white hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
-            title="Enviar"
-          >
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M12 19V5m0 0l-7 7m7-7l7 7"
-              />
-            </svg>
-          </button>
-        )}
-      </div>
-    </form>
-  );
+    <div className="flex items-end gap-2 p-3 border-t border-white/10">
+      <textarea
+        ref={textareaRef}
+        value={message}
+        onChange={(e) => setMessage(e.target.value)}
+        onKeyDown={handleKeyDown}
+        placeholder={placeholder}
+        disabled={disabled}
+        rows={1}
+        className="
+          flex-1 resize-none
+          bg-white/5 text-white placeholder-white/40
+          rounded-xl px-4 py-3
+          border border-white/10
+          focus:outline-none focus:border-white/30 focus:bg-white/10
+          transition-all duration-200
+          text-sm
+          disabled:opacity-50 disabled:cursor-not-allowed
+        "
+      />
+      <button
+        onClick={handleSend}
+        disabled={disabled || !message.trim()}
+        className="
+          p-3 rounded-xl
+          bg-white/10 text-white
+          border border-white/20
+          hover:bg-white/20 hover:border-white/30
+          focus:outline-none focus:ring-2 focus:ring-white/20
+          transition-all duration-200
+          disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white/10
+        "
+        aria-label="Enviar mensaje"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          className="w-5 h-5"
+        >
+          <path d="M3.478 2.404a.75.75 0 0 0-.926.941l2.432 7.905H13.5a.75.75 0 0 1 0 1.5H4.984l-2.432 7.905a.75.75 0 0 0 .926.94 60.519 60.519 0 0 0 18.445-8.986.75.75 0 0 0 0-1.218A60.517 60.517 0 0 0 3.478 2.404Z" />
+        </svg>
+      </button>
+    </div>
+  )
 }
